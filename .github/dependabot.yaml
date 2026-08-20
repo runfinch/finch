@@ -16,12 +16,14 @@ updates:
     docker:
       patterns:
         - "github.com/docker/docker"
+        - "github.com/moby/moby"
         - "github.com/docker/cli"
     project-dependency:
       patterns:
         - "*"
       exclude-patterns:
         - "github.com/docker/docker"
+        - "github.com/moby/moby"
         - "github.com/docker/cli"
   ignore:
     # Only allow patch version bumps for containerd/nerdctl as minor version bumps should be intentional
