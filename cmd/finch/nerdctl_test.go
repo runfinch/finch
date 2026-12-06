@@ -26,6 +26,31 @@ func TestNerdctlCommandCreator_create(t *testing.T) {
 	assert.Equal(t, cmd.DisableFlagParsing, true)
 }
 
+func TestHasInspectFormatFlag(t *testing.T) {
+	t.Parallel()
+
+	testCases := []struct {
+		name     string
+		args     []string
+		expected bool
+	}{
+		{name: "no format flag", args: []string{"inspect", "container-id"}, expected: false},
+		{name: "long format flag", args: []string{"--format", "{{.Name}}"}, expected: true},
+		{name: "long format flag with equals", args: []string{"--format={{.Name}}"}, expected: true},
+		{name: "short format flag", args: []string{"-f", "{{.Name}}"}, expected: true},
+		{name: "short format flag with equals", args: []string{"-f={{.Name}}"}, expected: true},
+		{name: "attached short format value", args: []string{"-f{{.Name}}"}, expected: true},
+		{name: "similarly named long flag", args: []string{"--format-template", "{{.Name}}"}, expected: false},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.expected, hasInspectFormatFlag(tc.args))
+		})
+	}
+}
+
 func TestNerdctlCommand_shouldReplaceForHelp(t *testing.T) {
 	t.Parallel()
 
