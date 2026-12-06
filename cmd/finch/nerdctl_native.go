@@ -82,7 +82,7 @@ func (nc *nerdctlCommand) run(cmdName string, args []string) error {
 		)
 	}
 
-	if inspectType == "container" && nc.fc.DockerCompat && !slices.Contains(cmdArgs, "--format") {
+	if inspectType == "container" && nc.fc.DockerCompat && !hasInspectFormatFlag(cmdArgs) {
 		cmdArgs = append(cmdArgs, "--format", "{{json .}}")
 		cmd := nc.ncc.Create(cmdArgs...)
 		return inspectContainerOutputHandler(cmd)

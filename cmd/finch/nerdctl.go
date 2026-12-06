@@ -253,6 +253,18 @@ func handleBuildx(_ NerdctlCommandSystemDeps, fc *config.Finch, cmdName *string,
 	return nil
 }
 
+func hasInspectFormatFlag(args []string) bool {
+	for _, arg := range args {
+		if arg == "--format" || strings.HasPrefix(arg, "--format=") {
+			return true
+		}
+		if strings.HasPrefix(arg, "-f") && !strings.HasPrefix(arg, "--") {
+			return true
+		}
+	}
+	return false
+}
+
 func handleDockerCompatInspect(_ NerdctlCommandSystemDeps, fc *config.Finch, cmdName *string, args *[]string, inspectType *string) error {
 	if fc == nil || !fc.DockerCompat {
 		return nil

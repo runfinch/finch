@@ -374,7 +374,7 @@ func (nc *nerdctlCommand) run(cmdName string, args []string) error {
 		return nc.ncc.RunWithReplacingStdout([]command.Replacement{{Source: "nerdctl", Target: "finch"}}, runArgs...)
 	}
 
-	if inspectType == "container" && nc.fc.DockerCompat && !slices.Contains(runArgs, "--format") {
+	if inspectType == "container" && nc.fc.DockerCompat && !hasInspectFormatFlag(runArgs) {
 		runArgs = append(runArgs, "--format", "{{json .}}")
 		cmd := nc.ncc.Create(runArgs...)
 		return inspectContainerOutputHandler(cmd)
