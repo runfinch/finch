@@ -118,6 +118,16 @@ CONTAINER_RUNTIME_ARCHIVE_AARCH64_DIGEST ?= "sha256:$(AARCH64_256_DIGEST)"
 CONTAINER_RUNTIME_ARCHIVE_X86_64_LOCATION ?= "$(ARTIFACT_BASE_URL)/$(X86_64_ARTIFACT)"
 CONTAINER_RUNTIME_ARCHIVE_X86_64_DIGEST ?= "sha256:$(X86_64_256_DIGEST)"
 
+# Binaries from the container runtime archive that are replaced in the VM, from
+# deps/finch-core/deps/binary-overrides.conf. See scripts/apply-binary-overrides.sh for the entry format.
+-include $(FINCH_CORE_DIR)/deps/binary-overrides.conf
+binary_overrides = $(foreach name,$(BINARY_OVERRIDES),$($(name)_OVERRIDE_PATH);$($(name)_OVERRIDE_$(1)_LOCATION);$($(name)_OVERRIDE_$(1)_256_DIGEST);$($(name)_OVERRIDE_ARCHIVE_PATH))
+BINARY_OVERRIDES_AARCH64 ?= $(call binary_overrides,AARCH64)
+BINARY_OVERRIDES_X86_64 ?= $(call binary_overrides,X86_64)
+
+# Make sure we are testing E2E tests on overridden versions
+$(foreach name,$(filter NERDCTL CONTAINERD RUNC BUILDKIT,$(BINARY_OVERRIDES)),$(eval $(name)_VERSION := $($(name)_OVERRIDE_VERSION)))
+
 # Inject dependency versions for E2E VM serial tests
 E2E_VM_VERSION_INJECTION := $(VERSION_INJECTION)
 E2E_VM_VERSION_INJECTION += -X $(PACKAGE)/e2e/vm.NerdctlVersion=v$(NERDCTL_VERSION)
