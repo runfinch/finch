@@ -32,6 +32,9 @@ $(OS_OUTDIR)/finch.yaml: $(OS_OUTDIR) finch.yaml.d/common.yaml finch.yaml.d/wind
 	sed -i.bak -e "s/<container_runtime_archive_aarch64_digest>/$(CONTAINER_RUNTIME_ARCHIVE_AARCH64_DIGEST)/g" finch.yaml.temp
 	sed -i.bak -e "s|<container_runtime_archive_x86_64_location>|$(CONTAINER_RUNTIME_ARCHIVE_X86_64_LOCATION)|g" finch.yaml.temp
 	sed -i.bak -e "s/<container_runtime_archive_x86_64_digest>/$(CONTAINER_RUNTIME_ARCHIVE_X86_64_DIGEST)/g" finch.yaml.temp
+	yq -i '(.provision[] | select(.script == "<binary_overrides_script>")).script = load_str("scripts/apply-binary-overrides.sh")' finch.yaml.temp
+	sed -i.bak -e "s|<binary_overrides_aarch64>|$(BINARY_OVERRIDES_AARCH64)|g" finch.yaml.temp
+	sed -i.bak -e "s|<binary_overrides_x86_64>|$(BINARY_OVERRIDES_X86_64)|g" finch.yaml.temp
 	
 	# Replacement was successful, so cleanup .bak
 	@rm finch.yaml.temp.bak
