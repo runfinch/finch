@@ -96,6 +96,14 @@ jobs:
         run: sudo installer -pkg Finch-${{ inputs.tag }}-${{ inputs.output_arch }}.pkg -target /
       - name: Install Rosetta 2
         run: echo "A" | softwareupdate --install-rosetta || true
+      - name: chown libexec for x86 runners
+        shell: zsh {0}
+        if: inputs.arch == 'amd64'
+        run: |
+          # brew requires ownership of the /usr/local folder to create libexec.
+          # Since it's usually owned by root, just create the folder ourselves.
+          sudo mkdir -p /usr/local/libexec
+          sudo chown "${USER}" /usr/local/libexec
       - name: Install build dependencies
         run: |
           pkgs=("lz4" "automake" "autoconf" "libtool")
